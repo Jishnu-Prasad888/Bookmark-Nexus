@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bookmark Nexus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-brand">
+        <span class="brand-icon">◈</span>
+        <span class="brand-name">Nexus</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-add-bookmark" title="Add current page">+</button>
+        <button class="icon-btn" id="btn-sync" title="Sync now">⟳</button>
+        <button class="icon-btn" id="btn-settings" title="Settings">⚙</button>
+      </div>
+    </header>
+
+    <!-- Search -->
+    <div class="search-bar">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="search-input" placeholder="Search bookmarks..." autocomplete="off" />
+      <button class="clear-search" id="clear-search" style="display:none">✕</button>
+    </div>
+
+    <!-- Filter Tags Row -->
+    <div class="tag-filter-row" id="tag-filter-row">
+      <button class="tag-chip active" data-tag="__all__">All</button>
+      <!-- Tags injected here -->
+    </div>
+
+    <!-- Main layout -->
+    <div class="main-layout">
+      <!-- Folder Sidebar -->
+      <aside class="sidebar" id="folder-sidebar">
+        <div class="sidebar-header">
+          <span>Folders</span>
+          <button class="icon-btn-sm" id="btn-add-folder" title="New folder">+</button>
+        </div>
+        <div class="folder-tree" id="folder-tree">
+          <!-- Folder nodes injected here -->
+        </div>
+      </aside>
+
+      <!-- Bookmark List -->
+      <main class="bookmark-area" id="bookmark-area">
+        <div class="area-header" id="area-header">
+          <span id="area-title">All Bookmarks</span>
+          <span id="area-count" class="count-badge">0</span>
+        </div>
+        <div class="bookmark-list" id="bookmark-list">
+          <!-- Bookmarks injected here -->
+        </div>
+        <div class="empty-state" id="empty-state" style="display:none">
+          <div class="empty-icon">◈</div>
+          <p>No bookmarks yet</p>
+          <button id="btn-add-first">Add current page</button>
+        </div>
+      </main>
+    </div>
+
+    <!-- Sync status bar -->
+    <div class="status-bar" id="status-bar">
+      <span id="sync-status-text">Ready</span>
+      <span id="sync-indicator" class="sync-dot"></span>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Bookmark -->
+  <div class="modal-backdrop" id="modal-bookmark" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <span id="modal-bookmark-title">Add Bookmark</span>
+        <button class="modal-close" id="close-modal-bookmark">✕</button>
+      </div>
+      <div class="modal-body">
+        <label>Title
+          <input type="text" id="bm-title" placeholder="Page title" />
+        </label>
+        <label>URL
+          <input type="url" id="bm-url" placeholder="https://" />
+        </label>
+        <label>Description
+          <textarea id="bm-desc" placeholder="Optional note..." rows="2"></textarea>
+        </label>
+        <label>Folder
+          <select id="bm-folder">
+            <option value="">— No folder —</option>
+          </select>
+        </label>
+        <label>Tags
+          <div class="tag-input-wrap">
+            <div class="tag-pills" id="bm-tag-pills"></div>
+            <input type="text" id="bm-tag-input" placeholder="Add tag, press Enter" />
+          </div>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="cancel-bookmark">Cancel</button>
+        <button class="btn-primary" id="save-bookmark">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Folder -->
+  <div class="modal-backdrop" id="modal-folder" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <span id="modal-folder-title">New Folder</span>
+        <button class="modal-close" id="close-modal-folder">✕</button>
+      </div>
+      <div class="modal-body">
+        <label>Name
+          <input type="text" id="folder-name" placeholder="Folder name" />
+        </label>
+        <label>Parent Folder
+          <select id="folder-parent">
+            <option value="">— Root —</option>
+          </select>
+        </label>
+        <label>Color
+          <div class="color-row" id="folder-color-row">
+            <span class="color-swatch active" data-color="#6366f1" style="background:#6366f1"></span>
+            <span class="color-swatch" data-color="#f59e0b" style="background:#f59e0b"></span>
+            <span class="color-swatch" data-color="#10b981" style="background:#10b981"></span>
+            <span class="color-swatch" data-color="#ef4444" style="background:#ef4444"></span>
+            <span class="color-swatch" data-color="#8b5cf6" style="background:#8b5cf6"></span>
+            <span class="color-swatch" data-color="#06b6d4" style="background:#06b6d4"></span>
+          </div>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="cancel-folder">Cancel</button>
+        <button class="btn-primary" id="save-folder">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Context Menu -->
+  <div class="context-menu" id="context-menu" style="display:none">
+    <button class="ctx-item" id="ctx-edit">Edit</button>
+    <button class="ctx-item" id="ctx-open">Open in Tab</button>
+    <button class="ctx-item ctx-danger" id="ctx-delete">Delete</button>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bookmark Nexus — Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="page">
+
+    <!-- Sidebar -->
+    <nav class="nav">
+      <div class="nav-brand">
+        <span class="brand-icon">◈</span>
+        <span class="brand-name">Bookmark Nexus</span>
+      </div>
+      <ul class="nav-list">
+        <li><a href="#" class="nav-link active" data-section="supabase">Database</a></li>
+        <li><a href="#" class="nav-link" data-section="sync">Sync</a></li>
+        <li><a href="#" class="nav-link" data-section="import">Import / Export</a></li>
+        <li><a href="#" class="nav-link" data-section="sync-log">Sync Log</a></li>
+        <li><a href="#" class="nav-link" data-section="schema">DB Schema</a></li>
+      </ul>
+    </nav>
+
+    <!-- Main content -->
+    <main class="content">
+
+      <!-- ---- SUPABASE SECTION ---- -->
+      <section class="section active" id="section-supabase">
+        <div class="section-header">
+          <h1>Supabase Database</h1>
+          <p>Connect your Supabase project to sync bookmarks across devices and browsers.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Connection Settings</div>
+          <div class="form-group">
+            <label>Supabase Project URL</label>
+            <input type="url" id="supabase-url" placeholder="https://yourproject.supabase.co" />
+            <span class="hint">Found in your Supabase project → Settings → API</span>
+          </div>
+          <div class="form-group">
+            <label>Anon Public Key</label>
+            <input type="password" id="supabase-key" placeholder="eyJhbGciOi..." />
+            <span class="hint">The anon/public key from your project API settings</span>
+          </div>
+          <div class="form-actions">
+            <button class="btn-secondary" id="btn-test-connection">Test Connection</button>
+            <button class="btn-primary" id="btn-save-supabase">Save Settings</button>
+          </div>
+          <div class="alert" id="connection-alert" style="display:none"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Connection Status</div>
+          <div class="status-grid">
+            <div class="status-row">
+              <span class="status-label">Status</span>
+              <span class="status-value" id="conn-status">Not configured</span>
+            </div>
+            <div class="status-row">
+              <span class="status-label">Last Sync</span>
+              <span class="status-value" id="last-sync">Never</span>
+            </div>
+            <div class="status-row">
+              <span class="status-label">Next Auto-Sync</span>
+              <span class="status-value" id="next-sync">Disabled</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---- SYNC SECTION ---- -->
+      <section class="section" id="section-sync">
+        <div class="section-header">
+          <h1>Sync Settings</h1>
+          <p>Configure automatic sync intervals and manage manual sync operations.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Auto Sync</div>
+          <div class="form-group">
+            <label class="toggle-label">
+              <span>Enable automatic sync</span>
+              <div class="toggle-wrap">
+                <input type="checkbox" id="sync-enabled" />
+                <span class="toggle"></span>
+              </div>
+            </label>
+          </div>
+          <div class="form-group" id="interval-group">
+            <label>Sync Interval</label>
+            <select id="sync-interval">
+              <option value="5">Every 5 minutes</option>
+              <option value="15">Every 15 minutes</option>
+              <option value="30" selected>Every 30 minutes</option>
+              <option value="60">Every hour</option>
+              <option value="360">Every 6 hours</option>
+              <option value="1440">Once a day</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <button class="btn-primary" id="btn-save-sync">Save Sync Settings</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Manual Sync</div>
+          <p class="card-desc">Push your local data to Supabase or pull the latest from remote.</p>
+          <div class="form-actions row">
+            <button class="btn-outline" id="btn-push">⬆ Push to Remote</button>
+            <button class="btn-outline" id="btn-pull">⬇ Pull from Remote</button>
+            <button class="btn-primary" id="btn-full-sync">⟳ Full Sync</button>
+          </div>
+          <div class="alert" id="sync-alert" style="display:none"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Import Browser Bookmarks</div>
+          <p class="card-desc">Import all existing browser bookmarks into Bookmark Nexus. Duplicates are skipped automatically.</p>
+          <div class="form-actions">
+            <button class="btn-outline" id="btn-import-browser">Import Browser Bookmarks</button>
+          </div>
+          <div class="alert" id="import-alert" style="display:none"></div>
+        </div>
+      </section>
+
+      <!-- ---- IMPORT/EXPORT SECTION ---- -->
+      <section class="section" id="section-import">
+        <div class="section-header">
+          <h1>Import / Export</h1>
+          <p>Export your bookmarks as JSON or import from a previous export.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Export Bookmarks</div>
+          <p class="card-desc">Download all your bookmarks, folders, and tags as a JSON file.</p>
+          <div class="export-options">
+            <label class="toggle-label">
+              <span>Include tags</span>
+              <div class="toggle-wrap">
+                <input type="checkbox" id="export-tags" checked />
+                <span class="toggle"></span>
+              </div>
+            </label>
+            <label class="toggle-label">
+              <span>Include folders</span>
+              <div class="toggle-wrap">
+                <input type="checkbox" id="export-folders" checked />
+                <span class="toggle"></span>
+              </div>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="btn-primary" id="btn-export-json">Export as JSON</button>
+            <button class="btn-outline" id="btn-export-html">Export as HTML (Browser Bookmarks)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Import Bookmarks</div>
+          <p class="card-desc">Import from a Bookmark Nexus JSON export file.</p>
+          <div class="form-group">
+            <label>Select JSON file</label>
+            <input type="file" id="import-file" accept=".json" />
+          </div>
+          <div class="form-actions">
+            <button class="btn-outline" id="btn-import-json">Import JSON</button>
+          </div>
+          <div class="alert" id="import-json-alert" style="display:none"></div>
+        </div>
+      </section>
+
+      <!-- ---- SYNC LOG SECTION ---- -->
+      <section class="section" id="section-sync-log">
+        <div class="section-header">
+          <h1>Sync Log</h1>
+          <p>Recent sync operations and their results.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Recent Syncs
+            <button class="btn-tiny" id="btn-refresh-log">Refresh</button>
+          </div>
+          <div class="log-list" id="log-list">
+            <div class="log-empty">No sync history yet.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---- SCHEMA SECTION ---- -->
+      <section class="section" id="section-schema">
+        <div class="section-header">
+          <h1>Supabase Schema</h1>
+          <p>Run this SQL in your Supabase SQL editor to set up the required tables.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Setup SQL
+            <button class="btn-tiny" id="btn-copy-schema">Copy</button>
+          </div>
+          <pre class="code-block" id="schema-block"></pre>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>
